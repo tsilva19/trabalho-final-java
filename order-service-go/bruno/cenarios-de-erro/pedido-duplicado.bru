@@ -1,0 +1,38 @@
+meta {
+  name: Criar Pedido — Duplicado (409)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "customerId": "{{customerId}}"
+  }
+}
+
+docs {
+  Execute após já ter criado um pedido com o mesmo customerId.
+  Enquanto o pedido estiver em PENDING, CONFIRMED ou PAYMENT_PENDING,
+  uma nova tentativa de criação retorna:
+  409 Conflict
+  {
+    "type": "/errors/duplicate-active-order",
+    "title": "Duplicate Active Order",
+    "status": 409,
+    "detail": "customer ... already has an active order"
+  }
+}

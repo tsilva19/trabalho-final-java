@@ -1,0 +1,36 @@
+meta {
+  name: Criar Pedido — Cliente Não Encontrado (404)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "customerId": "cccccccc-cccc-cccc-cccc-cccccccccccc"
+  }
+}
+
+docs {
+  O WireMock retorna 404 para este customerId.
+  Resposta esperada: 404 Not Found
+  {
+    "type": "/errors/customer-not-found",
+    "title": "Customer Not Found",
+    "status": 404,
+    "detail": "customer cccccccc-... not found"
+  }
+}

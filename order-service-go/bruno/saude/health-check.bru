@@ -1,0 +1,17 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/health
+  body: none
+  auth: none
+}
+
+docs {
+  Liveness probe — não exige autenticação.
+  Resposta esperada: 200 OK
+  { "status": "UP" }
+}

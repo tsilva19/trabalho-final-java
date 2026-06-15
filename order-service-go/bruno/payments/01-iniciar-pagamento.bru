@@ -1,0 +1,54 @@
+meta {
+  name: Iniciar Pagamento
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/payments
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:json {
+  {
+    "orderId": "{{orderId}}"
+  }
+}
+
+script:pre-request {
+  function uuidv4() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      var v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+  bru.setVar("idempotencyKey", uuidv4());
+}
+
+script:post-response {
+  const data = res.getBody();
+  if (data.id) {
+    bru.setVar("paymentId", data.id);
+    console.log("paymentId salvo:", data.id, "| status:", data.status);
+  }
+}
+
+docs {
+  O WireMock aprova qualquer pagamento por padrão (status APPROVED).
+  O pedido transita automaticamente para PAID quando aprovado.
+
+  Para forçar rejeição, use o orderId especial:
+    99999999-9999-9999-9999-999999999999
+  Após 3 rejeições (com Idempotency-Keys diferentes), o pedido é cancelado.
+}

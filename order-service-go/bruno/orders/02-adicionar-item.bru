@@ -1,0 +1,37 @@
+meta {
+  name: Adicionar Item ao Pedido
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders/{{orderId}}/items
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "productId": "PROD-001",
+    "productName": "Tênis Running X500",
+    "quantity": 2
+  }
+}
+
+docs {
+  Produtos disponíveis no WireMock:
+  - PROD-001 → Tênis Running X500, BRL 199,90  (disponível)
+  - PROD-002 → Mochila Sport 30L, BRL 49,90    (disponível)
+  - PROD-UNAVAIL → Produto Esgotado             (indisponível — falha ao confirmar)
+
+  Se o mesmo productId for enviado duas vezes, a quantidade é incrementada
+  (nunca cria item duplicado).
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Cancelar Pedido
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/orders/{{orderId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+docs {
+  Funciona apenas nos estados PENDING e CONFIRMED.
+  Pedido PAID não pode ser cancelado → retorna 409 Conflict.
+  Pedido PAYMENT_PENDING não pode ser cancelado diretamente → retorna 409 Conflict.
+}

@@ -1,0 +1,44 @@
+meta {
+  name: Callback do Gateway (APPROVED)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/payments/{{paymentId}}/callback
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:json {
+  {
+    "gatewayPaymentId": "GW-MANUAL-APPROVED-001",
+    "status": "APPROVED"
+  }
+}
+
+script:pre-request {
+  function uuidv4() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      var v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+  bru.setVar("idempotencyKey", uuidv4());
+}
+
+docs {
+  Endpoint para gateways que operam de forma assíncrona.
+  Com o WireMock padrão, o fluxo é síncrono e este callback não é chamado automaticamente.
+  Use para simular aprovação manual de um pagamento em PAYMENT_PENDING.
+}

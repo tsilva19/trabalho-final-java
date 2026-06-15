@@ -1,0 +1,27 @@
+meta {
+  name: Adicionar Segundo Item ao Pedido
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders/{{orderId}}/items
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "productId": "PROD-002",
+    "productName": "Mochila Sport 30L",
+    "quantity": 1
+  }
+}

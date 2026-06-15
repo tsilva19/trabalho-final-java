@@ -1,0 +1,43 @@
+meta {
+  name: Confirmar Pedido
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders/{{orderId}}/confirm
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+script:pre-request {
+  // Gera um UUID v4 para a chave de idempotência
+  function uuidv4() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      var v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+  bru.setVar("idempotencyKey", uuidv4());
+}
+
+script:post-response {
+  const data = res.getBody();
+  if (data.status) {
+    console.log("Pedido status:", data.status, "| total:", JSON.stringify(data.totalAmount));
+  }
+}
+
+docs {
+  O preço dos produtos é buscado no WireMock neste momento e travado no pedido.
+  Reenviar com o mesmo Idempotency-Key retorna o resultado anterior (idempotente).
+}

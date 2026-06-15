@@ -1,0 +1,44 @@
+meta {
+  name: Callback do Gateway (REJECTED)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/payments/{{paymentId}}/callback
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:json {
+  {
+    "gatewayPaymentId": "GW-MANUAL-REJECTED-001",
+    "status": "REJECTED"
+  }
+}
+
+script:pre-request {
+  function uuidv4() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = (Math.random() * 16) | 0;
+      var v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+  bru.setVar("idempotencyKey", uuidv4());
+}
+
+docs {
+  Rejeição manual via callback.
+  - 1ª e 2ª rejeição: pedido retorna para CONFIRMED (pode tentar novo pagamento)
+  - 3ª rejeição: pedido é cancelado automaticamente
+}

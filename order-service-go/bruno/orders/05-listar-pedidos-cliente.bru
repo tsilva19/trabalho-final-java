@@ -1,0 +1,15 @@
+meta {
+  name: Listar Pedidos do Cliente
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/orders?customerId={{customerId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Obter Token JWT
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{keycloakUrl}}/realms/marketplace/protocol/openid-connect/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: client_credentials
+  client_id: {{clientId}}
+  client_secret: {{clientSecret}}
+}
+
+script:post-response {
+  const data = res.getBody();
+  if (data.access_token) {
+    bru.setVar("token", data.access_token);
+    console.log("Token salvo com sucesso. Expira em", data.expires_in, "segundos.");
+  }
+}

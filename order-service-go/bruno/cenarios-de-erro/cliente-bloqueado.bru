@@ -1,0 +1,36 @@
+meta {
+  name: Criar Pedido — Cliente Bloqueado (422)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "customerId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+  }
+}
+
+docs {
+  O WireMock retorna status=BLOCKED para este customerId.
+  Resposta esperada: 422 Unprocessable Entity
+  {
+    "type": "/errors/customer-blocked",
+    "title": "Customer Blocked",
+    "status": 422,
+    "detail": "customer bbbbbbbb-... is blocked"
+  }
+}

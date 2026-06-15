@@ -1,0 +1,41 @@
+meta {
+  name: Adicionar Item Indisponível + Confirmar (422)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders/{{orderId}}/items
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "productId": "PROD-UNAVAIL",
+    "productName": "Produto Esgotado",
+    "quantity": 1
+  }
+}
+
+docs {
+  Passo 1: Execute esta requisição para adicionar PROD-UNAVAIL ao pedido.
+           O item é aceito aqui — preço só é buscado na confirmação.
+
+  Passo 2: Execute "Confirmar Pedido" (03-confirmar-pedido.bru).
+           O WireMock retorna status=UNAVAILABLE para PROD-UNAVAIL.
+           Resposta esperada: 422 Unprocessable Entity
+           {
+             "type": "/errors/product-unavailable",
+             "title": "Product Unavailable",
+             "status": 422
+           }
+}
