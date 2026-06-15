@@ -1,7 +1,7 @@
 # ── Segredos ──────────────────────────────────────────────────────────────────
-.env
-*.env
-.env.*
+# .env é commitado intencionalmente — contém apenas valores de desenvolvimento local.
+*.env.production
+.env.secret
 
 # ── Maven ─────────────────────────────────────────────────────────────────────
 target/
