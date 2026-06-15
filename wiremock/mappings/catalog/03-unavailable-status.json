@@ -1,0 +1,21 @@
+{
+  "name": "[Catalog] PROD-UNAVAIL → 200 with status=UNAVAILABLE (adapter throws ProductUnavailableException on status field)",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/products/PROD-UNAVAIL"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": "PROD-UNAVAIL",
+      "name": "Produto Esgotado",
+      "status": "UNAVAILABLE",
+      "price": {
+        "amount": 0.00,
+        "currency": "BRL"
+      }
+    }
+  }
+}

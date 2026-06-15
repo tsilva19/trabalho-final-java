@@ -1,0 +1,16 @@
+{
+  "name": "[Notification] type=ORDER_CANCELLED → 204 No Content",
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/notifications",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.type == 'ORDER_CANCELLED')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 204
+  }
+}

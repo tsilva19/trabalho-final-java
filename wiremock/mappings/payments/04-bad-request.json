@@ -1,0 +1,21 @@
+{
+  "name": "[Payment Gateway] orderId=77777777-7777-7777-7777-777777777777 → 400 Bad Request (PaymentGatewayException on 4xx)",
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.orderId == '77777777-7777-7777-7777-777777777777')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": "Bad Request",
+      "message": "Invalid payment request: missing required fields"
+    }
+  }
+}

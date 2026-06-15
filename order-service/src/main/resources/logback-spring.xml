@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <!-- ── JSON appender (all profiles except local) ──────────────────────── -->
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <!--
+                LogstashEncoder automatically includes every MDC field as a top-level
+                JSON key, so correlationId, traceId and spanId appear without
+                any additional configuration.
+            -->
+            <customFields>{"service":"order-service","environment":"${ENVIRONMENT:-local}"}</customFields>
+            <fieldNames>
+                <!-- rename / suppress Logstash default fields to keep output tidy -->
+                <timestamp>timestamp</timestamp>
+                <version>[ignore]</version>
+                <levelValue>[ignore]</levelValue>
+                <logger>logger</logger>
+                <thread>thread</thread>
+            </fieldNames>
+            <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                <rootCauseFirst>true</rootCauseFirst>
+                <maxDepthPerCause>10</maxDepthPerCause>
+                <maxLength>4096</maxLength>
+                <!-- strip common Spring / Hibernate boilerplate from stack traces -->
+                <exclude>sun\.reflect\..*</exclude>
+                <exclude>java\.lang\.reflect\..*</exclude>
+                <exclude>org\.springframework\.aop\..*</exclude>
+                <exclude>org\.springframework\.cglib\..*</exclude>
+            </throwableConverter>
+        </encoder>
+    </appender>
+
+    <!-- ── Plain-text appender (local profile only) ───────────────────────── -->
+    <appender name="PLAIN" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-no-corr}] [%X{traceId:-},%X{spanId:-}] %logger{40} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- ── Logger tuning (applies to all profiles) ────────────────────────── -->
+    <logger name="br.com.marketplace" level="DEBUG"/>
+    <logger name="org.hibernate.SQL"                          level="WARN"/>
+    <logger name="org.hibernate.orm.jdbc.bind"                level="WARN"/>
+    <logger name="org.springframework.security"               level="INFO"/>
+    <logger name="org.springframework.web"                    level="INFO"/>
+    <logger name="org.flywaydb"                               level="INFO"/>
+    <logger name="io.github.resilience4j"                     level="INFO"/>
+    <logger name="org.springframework.web.reactive.function"  level="WARN"/>
+
+    <!-- ── Profile: local — human-readable output ─────────────────────────── -->
+    <springProfile name="local">
+        <root level="INFO">
+            <appender-ref ref="PLAIN"/>
+        </root>
+    </springProfile>
+
+    <!-- ── Profile: everything else — JSON for log aggregators ───────────── -->
+    <springProfile name="!local">
+        <root level="INFO">
+            <appender-ref ref="JSON"/>
+        </root>
+    </springProfile>
+
+</configuration>

@@ -1,0 +1,16 @@
+{
+  "name": "[Catalog] PROD-500 → 500 Internal Server Error",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/products/PROD-500"
+  },
+  "response": {
+    "status": 500,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": "Internal Server Error",
+      "message": "Catalog service is temporarily unavailable"
+    }
+  }
+}

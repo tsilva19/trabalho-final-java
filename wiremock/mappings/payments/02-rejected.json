@@ -1,0 +1,21 @@
+{
+  "name": "[Payment Gateway] orderId=99999999-9999-9999-9999-999999999999 → REJECTED",
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.orderId == '99999999-9999-9999-9999-999999999999')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "gatewayPaymentId": "GW-REJECTED-001",
+      "status": "REJECTED"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "[Customer] dddddddd-... → 500 Internal Server Error",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/customers/dddddddd-dddd-dddd-dddd-dddddddddddd"
+  },
+  "response": {
+    "status": 500,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": "Internal Server Error",
+      "message": "Customer service is temporarily unavailable"
+    }
+  }
+}

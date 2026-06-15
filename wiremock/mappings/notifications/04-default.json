@@ -1,0 +1,11 @@
+{
+  "name": "[Notification] Any POST /notifications → 204 (catch-all)",
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/notifications"
+  },
+  "response": {
+    "status": 204
+  }
+}

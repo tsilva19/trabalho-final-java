@@ -1,0 +1,21 @@
+{
+  "name": "[Catalog] PROD-001 → AVAILABLE, BRL 199.90",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/products/PROD-001"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": "PROD-001",
+      "name": "Tênis Running X500",
+      "status": "AVAILABLE",
+      "price": {
+        "amount": 199.90,
+        "currency": "BRL"
+      }
+    }
+  }
+}

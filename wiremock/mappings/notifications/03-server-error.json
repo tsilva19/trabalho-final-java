@@ -1,0 +1,21 @@
+{
+  "name": "[Notification] customerId=eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee → 500 (fallback/circuit-breaker testing)",
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/notifications",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.customerId == 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 500,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": "Internal Server Error",
+      "message": "Notification service is temporarily unavailable"
+    }
+  }
+}

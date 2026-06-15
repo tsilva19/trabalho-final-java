@@ -1,0 +1,21 @@
+{
+  "name": "[Payment Gateway] orderId=88888888-8888-8888-8888-888888888888 → 500 (circuit breaker / fallback testing)",
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.orderId == '88888888-8888-8888-8888-888888888888')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 500,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": "Internal Server Error",
+      "message": "Payment gateway is temporarily unavailable"
+    }
+  }
+}

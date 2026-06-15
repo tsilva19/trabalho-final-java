@@ -1,0 +1,13 @@
+{
+  "name": "[Payment Gateway] Any POST /payments → APPROVED (default)",
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"gatewayPaymentId\":\"GW-{{randomValue length=12 type='ALPHANUMERIC' uppercase=true}}\",\"status\":\"APPROVED\"}"
+  }
+}

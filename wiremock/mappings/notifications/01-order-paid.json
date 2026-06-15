@@ -1,0 +1,16 @@
+{
+  "name": "[Notification] type=ORDER_PAID → 204 No Content",
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "urlPath": "/notifications",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$[?(@.type == 'ORDER_PAID')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 204
+  }
+}

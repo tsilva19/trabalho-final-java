@@ -1,0 +1,21 @@
+{
+  "name": "[Catalog] PROD-002 → AVAILABLE, BRL 49.90",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/products/PROD-002"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": "PROD-002",
+      "name": "Mochila Sport 30L",
+      "status": "AVAILABLE",
+      "price": {
+        "amount": 49.90,
+        "currency": "BRL"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "[Catalog] PROD-404 → 404 Not Found",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/products/PROD-404"
+  },
+  "response": {
+    "status": 404,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": "Product not found",
+      "productId": "PROD-404"
+    }
+  }
+}

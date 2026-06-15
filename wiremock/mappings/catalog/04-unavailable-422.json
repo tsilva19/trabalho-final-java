@@ -1,0 +1,16 @@
+{
+  "name": "[Catalog] PROD-422 → 422 Unprocessable Entity (adapter throws ProductUnavailableException on 422)",
+  "priority": 1,
+  "request": {
+    "method": "GET",
+    "urlPath": "/products/PROD-422"
+  },
+  "response": {
+    "status": 422,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": "Product is not available for purchase",
+      "productId": "PROD-422"
+    }
+  }
+}

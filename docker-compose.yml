@@ -1,0 +1,206 @@
+# Build context for order-service is the repository root (where the root pom.xml lives).
+# Usage: docker compose up -d
+
+services:
+
+  # ─────────────────────────────────────────────
+  # Application
+  # ─────────────────────────────────────────────
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    image: order-service:local
+    profiles: ["app"]   # não sobe com "docker compose up -d" simples; use --profile app
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/orderdb
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      WIREMOCK_BASE_URL: http://wiremock:8080
+      # Keycloak está travado em localhost:8180 (KC_HOSTNAME_URL); o container acessa
+      # via host.docker.internal porque o issuer no token é sempre localhost:8180.
+      JWT_ISSUER_URI: http://host.docker.internal:8180/realms/marketplace
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info,prometheus,metrics"
+      MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: always
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
+    depends_on:
+      postgres:
+        condition: service_healthy
+      wiremock:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - marketplace-net
+    restart: on-failure
+
+  # ─────────────────────────────────────────────
+  # Database
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orderdb
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - marketplace-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d orderdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # External services mock
+  # Stubs live in ./wiremock/mappings/ (mounted read-only).
+  # Admin UI available at http://localhost:9090/__admin
+  # ─────────────────────────────────────────────
+  wiremock:
+    image: wiremock/wiremock:3.9.2
+    command: ["--port", "8080", "--verbose", "--global-response-templating"]
+    ports:
+      - "9090:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    networks:
+      - marketplace-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/__admin/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Identity Provider (JWT)
+  # UI admin: http://localhost:8180  (admin / admin)
+  # Token:    POST http://localhost:8180/realms/marketplace/protocol/openid-connect/token
+  # ─────────────────────────────────────────────
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.5
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HTTP_PORT: 8080
+      # Trava o issuer em localhost:8180 — tokens terão iss=http://localhost:8180/realms/marketplace
+      KC_HOSTNAME_URL: http://localhost:8180
+      KC_HOSTNAME_ADMIN_URL: http://localhost:8180
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./docker/keycloak/marketplace-realm.json:/opt/keycloak/data/import/marketplace-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+    networks:
+      - marketplace-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/realms/marketplace || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 90s
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Metrics collection
+  # UI: http://localhost:9091
+  # ─────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.54.0
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"   # allows POST /-/reload to hot-reload config
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - marketplace-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Dashboards
+  # UI: http://localhost:3000  (admin / admin by default)
+  # Datasources are provisioned automatically from ./docker/grafana/provisioning/
+  # ─────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - marketplace-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      - prometheus
+      - jaeger
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Distributed tracing
+  # UI:        http://localhost:16686
+  # OTLP gRPC: localhost:4317  (used by SDK/agents)
+  # OTLP HTTP: localhost:4318  (used by order-service via Micrometer)
+  # ─────────────────────────────────────────────
+  jaeger:
+    image: jaegertracing/all-in-one:1.60
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC receiver
+      - "4318:4318"     # OTLP HTTP receiver
+    networks:
+      - marketplace-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:14269/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+# ─────────────────────────────────────────────
+# Networks
+# ─────────────────────────────────────────────
+networks:
+  marketplace-net:
+    driver: bridge
+
+# ─────────────────────────────────────────────
+# Volumes
+# ─────────────────────────────────────────────
+volumes:
+  postgres-data:
+  prometheus-data:
+  grafana-data:
+  keycloak-data:

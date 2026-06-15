@@ -1,0 +1,13 @@
+{
+  "name": "[Catalog] Any product ID → AVAILABLE, BRL 99.90 (catch-all, lowest priority)",
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/products/.+"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"id\":\"{{request.pathSegments.[1]}}\",\"name\":\"Generic Product\",\"status\":\"AVAILABLE\",\"price\":{\"amount\":99.90,\"currency\":\"BRL\"}}"
+  }
+}

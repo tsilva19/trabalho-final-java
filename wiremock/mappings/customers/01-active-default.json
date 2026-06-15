@@ -1,0 +1,13 @@
+{
+  "name": "[Customer] Any UUID → ACTIVE (catch-all, lowest priority)",
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/customers/[0-9a-fA-F\\-]+"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"id\":\"{{request.pathSegments.[1]}}\",\"name\":\"Active Customer\",\"email\":\"customer@example.com\",\"status\":\"ACTIVE\"}"
+  }
+}
